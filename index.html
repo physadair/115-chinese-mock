@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>115年國中會考國文模擬試卷（國七-國八上）</title>
+    <style>
+        :root { --primary-color: #2c3e50; --accent-color: #e67e22; --bg-color: #f4f7f6; }
+        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background-color: var(--bg-color); color: #333; line-height: 1.8; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: var(--primary-color); font-size: 2em; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; border-bottom: 2px solid var(--primary-color); padding-bottom: 15px; }
+        .reading-passage { background: #f9f9f9; border-left: 4px solid var(--primary-color); padding: 20px; margin: 20px 0; font-size: 1.1em; white-space: pre-wrap; }
+        .question { margin-bottom: 40px; padding: 20px; border-radius: 8px; transition: 0.3s; }
+        .question:hover { background: #fafafa; }
+        .q-text { font-weight: bold; font-size: 1.15em; margin-bottom: 15px; display: block; }
+        .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+        label { display: block; padding: 10px; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        label:hover { border-color: var(--primary-color); background: #eef2f3; }
+        input[type="radio"] { margin-right: 10px; }
+        #submit-btn { display: block; width: 100%; padding: 20px; background: var(--primary-color); color: white; border: none; border-radius: 8px; font-size: 1.3em; cursor: pointer; margin-top: 40px; }
+        #submit-btn:hover { background: #34495e; }
+        #result-area { margin-top: 30px; padding: 30px; text-align: center; display: none; border-top: 3px solid var(--accent-color); }
+        .correct { color: #27ae60; font-weight: bold; }
+        .wrong { color: #c0392b; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>國中會考國文模擬試卷</h1>
+    <div class="subtitle">範圍：國一全 ～ 國二上學期 | 題數：42 題</div>
+
+    <form id="examForm">
+        <div id="questions-list"></div>
+        <button type="button" id="submit-btn" onclick="checkAnswers()">提交試卷並評分</button>
+    </form>
+
+    <div id="result-area">
+        <h2 id="score-display"></h2>
+        <div id="feedback"></div>
+    </div>
+</div>
+
+<script>
+const questions = [
+    // 基礎字詞義 (1-10)
+    { q: "1. 下列「」中的字，讀音完全相同的選項是？", o: ["「鍥」而不捨／「契」合", "「抨」擊／「怦」然心動", "「供」應／「供」品", "「塑」膠／「朔」風"], a: 1 },
+    { q: "2. 下列文句「」中的字，字形完全正確的選項是？", o: ["做事應「消」規曹隨", "風景「良」然心曠神怡", "環境「艱」難仍要奮鬥", "輸得心服「口」服"], a: 2 },
+    { q: "3. 「這間老店的裝潢雖然簡陋，但食物卻是遠近馳名。」句中「簡陋」的詞性與下列何者相同？", o: ["「積極」參與", "「寬敞」的客廳", "「跳躍」前進", "「思考」問題"], a: 1 },
+    { q: "4. 下列成語，何者最適合形容「父愛深沉」？", o: ["寸草春暉", "名落孫山", "分道揚鑣", "揠苗助長"], a: 0 },
+    { q: "5. 〈陋室銘〉中「山不在高，有仙則名」的「名」字意思為何？", o: ["名字", "出名", "名聲", "名譽"], a: 1 },
+    { q: "6. 書信中，若要寫信給自己的「親親老師」，提稱語最適合使用哪一個？", o: ["膝下", "鈞鑒", "道鑒", "惠鑒"], a: 2 },
+    { q: "7. 「他是我最敬佩的一位作家。」這句話屬於什麼句型？", o: ["敘事句", "有無句", "判斷句", "描寫句"], a: 2 },
+    { q: "8. 下列關於「六書」的敘述，何者正確？", o: ["象形字是根據聲音造字", "形聲字佔漢字比例最高", "指事字是用圖畫描摹實物", "會意字是單純的符號指示"], a: 1 },
+    { q: "9. 「春蠶到死絲方盡，蠟炬成灰淚始乾。」這兩句詩運用了什麼修辭？", o: ["譬喻", "轉化", "誇飾", "對偶"], a: 3 },
+    { q: "10. 下列哪一個年齡代稱代表的是「三十歲」？", o: ["弱冠", "及笄", "而立", "不惑"], a: 2 },
+
+    // 語文常識與短文 (11-20)
+    { q: "11. 〈兒時記趣〉中，作者將蚊子想像成「青雲白鶴」，這展現了什麼？", o: ["對昆蟲的恐懼", "物外之趣的想像力", "視力衰退的徵兆", "科學觀察的精神"], a: 1 },
+    { q: "12. 「朔氣傳金柝，寒光照鐵衣。」這兩句《木蘭詩》描寫的是？", o: ["戰地的艱辛生活", "木蘭凱旋歸來", "清晨的出發", "戰友間的友誼"], a: 0 },
+    { q: "13. 朱自清〈背影〉中，父親說「我身體平安，惟膀子疼痛」這句話展現了父親？", o: ["對兒子的抱怨", "身體極度健康", "不欲兒子擔心的體貼", "工作時的懶散"], a: 2 },
+    { q: "14. 子曰：「溫故而知新，可以為師矣。」這句話強調學習應？", o: ["追求速度", "重視複習與啟發", "完全模仿老師", "不看以前的書"], a: 1 },
+    { q: "15. 「只有綠色的小草，在那兒偷偷地鑽出頭來。」句中「偷偷地」使用了什麼修辭？", o: ["譬喻", "擬人", "借代", "排比"], a: 1 },
+    { q: "16. 關於《論語》一書，下列敘述何者正確？", o: ["由孔子親自編撰", "是儒家思想的重要經典", "成書於春秋時代", "內容全部都在談論政治"], a: 1 },
+    { q: "17. 下列何者與「欲速則不達」的意思最接近？", o: ["快馬加鞭", "急功近利反而壞事", "一日千里", "熟能生巧"], a: 1 },
+    { q: "18. 在〈背影〉文中，哪一種顏色象徵了沉重與哀傷？", o: ["朱紅的橘子", "紫毛褐色的棉袍", "黑布大馬褂", "蔚藍的天空"], a: 2 },
+    { q: "19. 「鳥翅初撲／幅幅廉纖的陽光／掃落了／一地的冷露」這首短詩描寫的是？", o: ["黃昏", "正午", "黎明", "深夜"], a: 2 },
+    { q: "20. 下列選項中，哪一組對聯最適合貼在「醫院」門口？", o: ["大筆能教山水活", "妙手回春除病痛", "藏古今學術之精", "願聞天下一家親"], a: 1 },
+
+    // 生活素養圖表與中長文 (21-42)
+    { q: "21. (生活圖表) 若一份產品標示「有效期限：115.06.30」，今天日期是 115.05.01，則此產品？", o: ["已過期一個月", "還可以存放兩個月", "還有一年才到期", "不能食用"], a: 1 },
+    { q: "22. (跨領域) 關於「節能減碳」，下列行為何者最不符合環保觀念？", o: ["自備餐具", "多搭乘公車", "購買過度包裝的商品", "隨手關燈"], a: 2 },
+    { q: "23. 歐陽脩〈賣油翁〉中，陳康肅公與賣油翁的態度分別為何？", o: ["謙虛與驕傲", "自傲與沉著", "憤怒與恐懼", "平淡與激動"], a: 1 },
+    { q: "24. 「無絲竹之亂耳」句中「絲竹」代稱什麼？", o: ["植物", "管弦樂器", "繁雜瑣事", "食物"], a: 1 },
+    { q: "25. 「君子不以言舉人，不以人廢言」這句話是在提醒我們？", o: ["要多說話", "評斷人應客觀公平", "不要聽別人的建議", "只跟好人說話"], a: 1 },
+    { q: "26. 下列哪一個節日的詩句與「秋季」有關？", o: ["清明時節雨紛紛", "遙知兄弟登高處", "千門萬戶瞳瞳日", "映日荷花別樣紅"], a: 1 },
+    { q: "27. (科普題) 為什麼有些花在晚上開？最可能的原因是？", o: ["怕太陽曬", "配合夜行性昆蟲授粉", "晚上比較安靜", "為了躲避人類"], a: 1 },
+    { q: "28. (閱讀題組) 閱讀以下對話：甲說：「你這件衣服真特別。」乙說：「這是我的拙作。」乙的意思是？", o: ["這衣服很難看", "這衣服是買來的", "這是我自己做的(謙詞)", "這是別人的作品"], a: 2 },
+    { q: "29. 「擇其善者而從之，其不善者而改之。」這句話的宗旨是？", o: ["盲目模仿", "見賢思齊", "固執己見", "與人爭論"], a: 1 },
+    { q: "30. 關於「對偶」，下列何者完全符合？", o: ["天對地", "雨對風", "大陸對長空", "以上皆是"], a: 3 },
+    { q: "31. 「忽有龐然大物，拔山倒樹而來。」這句使用的是？", o: ["譬喻", "誇飾", "借代", "對偶"], a: 1 },
+    { q: "32. 下列各句，何者沒有冗言贅字？", o: ["他大約可能快到了", "我真的好開心", "這是一件非常很漂亮的衣服", "目前的現狀很混亂"], a: 1 },
+    { q: "33. (文言閱讀) 「人不知而不慍」中「慍」字的意思是？", o: ["高興", "生氣", "悲傷", "慚愧"], a: 1 },
+    { q: "34. 「鳥宿池邊樹，僧敲月下門。」中，之所以用「敲」不用「推」，是為了展現？", o: ["力量大", "環境寂靜", "僧侶沒禮貌", "門沒鎖"], a: 1 },
+    { q: "35. 「慈烏失其母，啞啞吐哀音。」這句詩在強調？", o: ["動物很吵", "子女對父母的孝心", "鳥類的習性", "環境被破壞"], a: 1 },
+    { q: "36. 〈陋室銘〉最後引用「何陋之有」，其用意是？", o: ["問讀者意見", "感嘆房子太小", "反詰並強調室內不陋", "諷刺有錢人"], a: 2 },
+    { q: "37. (素養題) 若要在圖書館找「唐詩」相關資料，應查閱哪一類？", o: ["哲學類", "文學類", "科學類", "史地類"], a: 1 },
+    { q: "38. 「孤帆遠影碧山盡，唯見長江天際流。」這兩句表現出？", o: ["朋友離別的惆悵", "江邊風景的優美", "想去旅行的心情", "對長江的讚嘆"], a: 0 },
+    { q: "39. 下列何者不是「擬人化」？", o: ["花兒對我點點頭", "星星在眨眼睛", "大樹像一位巨人", "風在森林裡唱歌"], a: 2 },
+    { q: "40. 「一日為師，終生為父」是在強調？", o: ["師生關係很複雜", "尊師重道", "老師年紀很大", "要給老師錢"], a: 1 },
+    { q: "41. 下列詞語，何者結構與「天崩地裂」相同？", o: ["山盟海誓", "明眸皓齒", "大刀闊斧", "風平浪靜"], a: 3 },
+    { q: "42. (綜合題) 準備會考最有效的讀書策略是？", o: ["熬夜苦讀", "理解與整合練習", "只看參考書答案", "不睡覺一直寫"], a: 1 }
+];
+
+function initExam() {
+    const list = document.getElementById('questions-list');
+    questions.forEach((item, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question';
+        qDiv.innerHTML = `
+            <span class="q-text">${item.q}</span>
+            <div class="options">
+                ${item.o.map((opt, i) => `
+                    <label>
+                        <input type="radio" name="q${index}" value="${i}">
+                        (${String.fromCharCode(65+i)}) ${opt}
+                    </label>
+                `).join('')}
+            </div>
+        `;
+        list.appendChild(qDiv);
+    });
+}
+
+function checkAnswers() {
+    let score = 0;
+    let feedbackHTML = '';
+    
+    questions.forEach((item, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        const correctChar = String.fromCharCode(65 + item.a);
+        
+        if (selected && parseInt(selected.value) === item.a) {
+            score++;
+        } else {
+            feedbackHTML += `<p>第 ${index+1} 題：<span class="wrong">錯誤</span>。正確答案為 <b>(${correctChar})</b></p>`;
+        }
+    });
+
+    const finalScore = Math.round((score / questions.length) * 100);
+    const resultArea = document.getElementById('result-area');
+    const scoreDisplay = document.getElementById('score-display');
+    const feedback = document.getElementById('feedback');
+
+    resultArea.style.display = 'block';
+    scoreDisplay.innerHTML = `測驗結束！您的得分：${finalScore} 分<br>(正確題數：${score} / 42)`;
+    feedback.innerHTML = score === 42 ? '<h3 class="correct">太棒了！全對！</h3>' : feedbackHTML;
+    
+    window.scrollTo({ top: resultArea.offsetTop, behavior: 'smooth' });
+}
+
+window.onload = initExam;
+</script>
+
+</body>
+</html>
